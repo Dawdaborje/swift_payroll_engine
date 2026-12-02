@@ -71,6 +71,30 @@
         }
       }
     },
+    "table": {
+      "type": "object",
+      "required": ["inputs", "rules"],
+      "additionalProperties": false,
+      "description": "A decision table: the first rule whose cells all match gives the amount. A cell is - (any value), a value to compare with, or a condition using _ for the column's value.",
+      "properties": {
+        "inputs": { "type": "array", "minItems": 1, "items": { "type": "string" }, "description": "Expressions the rules test, one per column." },
+        "rules": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 1000,
+          "items": {
+            "type": "object",
+            "required": ["when", "then"],
+            "additionalProperties": false,
+            "properties": {
+              "when": { "type": "array", "items": { "type": "string" }, "description": "One cell per column." },
+              "then": { "type": "string", "description": "The amount, an expression." }
+            }
+          }
+        },
+        "default": { "type": "string", "description": "The amount when no rule matches; without one, no match is an error." }
+      }
+    },
     "component": {
       "type": "object",
       "required": ["id", "label", "kind"],
@@ -82,6 +106,7 @@
         "formula": { "type": "string", "description": "An expression in the swift_payroll_expr language." },
         "amount": { "$ref": "#/$defs/decimal", "description": "A fixed amount." },
         "input": { "$ref": "#/$defs/name", "description": "The name of a declared input holding the amount." },
+        "table": { "$ref": "#/$defs/table" },
         "when": { "type": "string", "description": "A boolean condition; when false the line is zero and not applied." },
         "tags": { "type": "array", "items": { "type": "string", "minLength": 1 }, "description": "Groups for total(\"tag\"). The kind is always an implicit tag." },
         "round": { "$ref": "#/$defs/rounding", "description": "This line's own rounding." },
@@ -94,9 +119,10 @@
         }
       },
       "oneOf": [
-        { "required": ["formula"], "not": { "anyOf": [{ "required": ["amount"] }, { "required": ["input"] }] } },
-        { "required": ["amount"], "not": { "anyOf": [{ "required": ["formula"] }, { "required": ["input"] }] } },
-        { "required": ["input"], "not": { "anyOf": [{ "required": ["formula"] }, { "required": ["amount"] }] } }
+        { "required": ["formula"], "not": { "anyOf": [{ "required": ["amount"] }, { "required": ["input"] }, { "required": ["table"] }] } },
+        { "required": ["amount"], "not": { "anyOf": [{ "required": ["formula"] }, { "required": ["input"] }, { "required": ["table"] }] } },
+        { "required": ["input"], "not": { "anyOf": [{ "required": ["formula"] }, { "required": ["amount"] }, { "required": ["table"] }] } },
+        { "required": ["table"], "not": { "anyOf": [{ "required": ["formula"] }, { "required": ["amount"] }, { "required": ["input"] }] } }
       ]
     }
   }

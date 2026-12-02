@@ -10,8 +10,16 @@ released together.
 
 ## [Unreleased]
 
+### Changed
+
+- The expression language is now named SFL (Swift Formula Language), and rule packs use the `.sfl` extension
+  instead of `.cel`. `check-rules` no longer reads `.cel` files: rename them (`swift_tax_rules` already has).
+
 ### Added
 
+- Decision tables: a component may have a `table` (columns, rules, optional default) instead of a formula. The
+  first matching rule wins; the table is compiled into one expression (`swift_payroll_expr::decision_table`).
+  `Warning::UnreachableRule` reports a rule an earlier one always catches.
 - Python bindings (`swift-payroll-engine` on PyPI, `import swift_payroll_engine`, PyO3 + maturin, one abi3
   wheel for Python 3.9+) and JS/TS bindings (`swift-payroll-engine` on npm, WebAssembly for Node). Both expose
   `Payroll(structure)` with `run`, `run_all` / `runAll` and `warnings`; neither is published yet.

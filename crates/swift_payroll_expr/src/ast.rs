@@ -114,7 +114,7 @@ impl Expr {
     }
 }
 
-fn walk(node: &Node, visit: &mut dyn FnMut(&Node)) {
+pub(crate) fn walk(node: &Node, visit: &mut dyn FnMut(&Node)) {
     visit(node);
     match node {
         Node::Lit(_) | Node::Ident(..) => {}

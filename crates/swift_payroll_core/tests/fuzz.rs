@@ -319,3 +319,84 @@ fn amounts_at_the_edge_of_the_number_type_fail_cleanly() {
         assert!(outcome.is_ok(), "panic for {a} + {b}");
     }
 }
+
+/// One random cell over a column value `v` (small integers), with what a plain-Rust check says about it.
+fn random_cell(rng: &mut Rng) -> (String, Box<dyn Fn(i64) -> bool>) {
+    let a = rng.below(6) as i64;
+    let b = a + rng.below(4) as i64;
+    match rng.below(6) {
+        0 | 1 => ("-".into(), Box::new(|_| true)),
+        2 => (a.to_string(), Box::new(move |v| v == a)),
+        3 => (format!("_ >= {a}"), Box::new(move |v| v >= a)),
+        4 => (format!("_ < {a} || _ == {b}"), Box::new(move |v| v < a || v == b)),
+        _ => (format!("between(_, {a}, {b})"), Box::new(move |v| (a..=b).contains(&v))),
+    }
+}
+
+#[test]
+fn decision_tables_agree_with_a_plain_first_match_and_never_panic() {
+    let mut rng = Rng(0x7AB1E);
+    for round in 0..iters(3000) {
+        let columns = 1 + rng.below(3);
+        let n_rules = 1 + rng.below(8);
+        let mut rules = Vec::new();
+        let mut checks = Vec::new();
+        for _ in 0..n_rules {
+            let (cells, tests): (Vec<String>, Vec<_>) = (0..columns).map(|_| random_cell(&mut rng)).unzip();
+            let then = rng.below(1000) as i64;
+            rules.push(json!({ "when": cells, "then": then.to_string() }));
+            checks.push((tests, then));
+        }
+        let default = (rng.below(2) == 0).then(|| rng.below(1000) as i64);
+        let mut table = json!({ "inputs": (0..columns).map(|i| format!("in{i}")).collect::<Vec<_>>(), "rules": rules });
+        if let Some(d) = default {
+            table["default"] = json!(d.to_string());
+        }
+        let structure: Structure = serde_json::from_value(json!({
+            "id": "f", "version": "1", "currency": "GMD",
+            "inputs": (0..columns).map(|i| json!({ "name": format!("in{i}"), "type": "number" })).collect::<Vec<_>>(),
+            "components": [{ "id": "t", "label": "T", "kind": "info", "table": table }]
+        }))
+        .expect("a table structure reads");
+        let compiled = Compiled::new(&structure).unwrap_or_else(|e| panic!("round {round}: a valid table is refused: {e}"));
+        for _ in 0..4 {
+            let values: Vec<i64> = (0..columns).map(|_| rng.below(9) as i64 - 1).collect();
+            let variables: BTreeMap<String, i64> = values.iter().enumerate().map(|(i, v)| (format!("in{i}"), *v)).collect();
+            let input: Input = serde_json::from_value(json!({ "employee_id": "p", "variables": variables })).expect("input");
+            let expected = checks.iter().find(|(tests, _)| tests.iter().zip(&values).all(|(t, v)| t(*v))).map(|(_, then)| *then).or(default);
+            let got = catch_unwind(AssertUnwindSafe(|| compiled.run(&input))).unwrap_or_else(|_| panic!("round {round}: a table run panicked"));
+            match (expected, got) {
+                (Some(e), Ok(slip)) => assert_eq!(slip.lines[0].amount, Decimal::from(e), "round {round}: table {table} values {values:?}"),
+                (None, Err(_)) => {}
+                (e, g) => panic!("round {round}: expected {e:?}, got {:?}; table {table} values {values:?}", g.map(|s| s.lines[0].amount)),
+            }
+        }
+    }
+}
+
+#[test]
+fn garbage_table_cells_are_refused_or_run_but_never_panic() {
+    let mut rng = Rng(0xBAD7AB);
+    let junk = ["", " ", "_", "_ +", "((", "'x", "_ in", "1 +* 2", "-", "- -", "total(\"x\")", "_ / 0", "1/0", "\u{1F600}", "_._._", "[1,2", "{'a':_}"];
+    for _ in 0..iters(2000) {
+        let pick = |r: &mut Rng| r.pick(&junk).to_string();
+        let table = json!({
+            "inputs": [pick(&mut rng), pick(&mut rng)],
+            "rules": [{ "when": [pick(&mut rng), pick(&mut rng)], "then": pick(&mut rng) }, { "when": [pick(&mut rng)], "then": pick(&mut rng) }],
+            "default": pick(&mut rng)
+        });
+        let Ok(structure) = serde_json::from_value::<Structure>(json!({
+            "id": "f", "version": "1", "currency": "GMD", "inputs": [{ "name": "x", "default": 0 }],
+            "components": [{ "id": "t", "label": "T", "kind": "info", "table": table }]
+        })) else {
+            continue;
+        };
+        let outcome = catch_unwind(AssertUnwindSafe(|| {
+            if let Ok(compiled) = Compiled::new(&structure) {
+                let input: Input = serde_json::from_value(json!({ "employee_id": "p", "variables": {} })).expect("input");
+                let _ = compiled.run(&input);
+            }
+        }));
+        assert!(outcome.is_ok(), "panicked on {table}");
+    }
+}

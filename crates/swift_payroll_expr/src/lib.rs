@@ -1,4 +1,4 @@
-//! A small expression language with CEL-style syntax and decimal arithmetic.
+//! SFL, the Swift Formula Language: a small expression language with decimal arithmetic.
 //!
 //! Payroll and tax rules are written once as text and evaluated for many people. Money must never go
 //! through binary floating point, so every number here is a [`rust_decimal::Decimal`], literals are read
@@ -17,9 +17,9 @@
 //!
 //! # Syntax
 //!
-//! The syntax is the part of CEL a rule needs: literals (numbers, strings, `true`/`false`/`null`, lists,
+//! The syntax is what a rule needs: literals (numbers, strings, `true`/`false`/`null`, lists,
 //! maps), names, `a.b` and `a[i]`, calls, unary `-` and `!`, `* / %`, `+ -`, comparisons and `in`, `&&`,
-//! `||` and `c ? a : b`. `//` starts a comment. It is not full CEL: there are no macros (`has`, `map`,
+//! `||` and `c ? a : b`. `//` starts a comment. There are no macros (`has`, `map`,
 //! `all`), no separate integer and double types and no timestamps. See [`builtins`] for the functions.
 //!
 //! # Precision
@@ -44,12 +44,14 @@ pub mod builtins;
 mod error;
 mod eval;
 mod parse;
+mod table;
 mod value;
 
 pub use arith::Precision;
 pub use ast::Expr;
 pub use error::{Error, ErrorKind, Result};
 pub use eval::{Env, MapEnv};
+pub use table::{decision_table, is_any};
 pub use value::Value;
 
 /// Read an expression from text.

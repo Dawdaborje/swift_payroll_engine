@@ -17,7 +17,7 @@ dependency order. Formulas are written in the expression language of
 - `Payslip`: the result, with `lines`, `gross`, `deductions`, `net`, `employer_cost` and `shortfall`.
   With `Detail::Explained`, each line carries its source (formula, input, or fixed amount) and the names read by
   its formula or condition.
-- `RulePack`: a tax or contribution rule kept as data (a `.cel` expression plus a `.json` description with
+- `RulePack`: a tax or contribution rule kept as data (a `.sfl` expression plus a `.json` description with
   its own tests). `as_component` plugs it into a structure after checking it against `PackChecks` (verified,
   same currency, in force on the pay date).
 - `EngineError`, `RuleError`: structured errors with a kind, the person and component at fault, and a message.

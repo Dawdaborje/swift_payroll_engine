@@ -1,12 +1,12 @@
 # Design
 
-## Why exact decimals and an expression language of our own
+## Why exact decimals and a formula language of our own (SFL)
 
-0.1 evaluated rules with off-the-shelf CEL and Rhai engines that compute with `f64`. Payroll needs reproducible
+0.1 evaluated rules with third-party scripting engines that compute with `f64`. Payroll needs reproducible
 decimal results, and an auditor should be able to recompute them by hand. Wrapping binary-float engines in a
-decimal type would require conversions at their boundaries and changes to rule expressions. `swift_payroll_expr` provides
-the CEL-style syntax this engine needs, reads literals exactly, and gives the engine one place to define number
-and expression behavior.
+decimal type would require conversions at their boundaries and changes to rule expressions. SFL, the Swift Formula
+Language (`swift_payroll_expr`), is written for this engine: a small set of operators and functions, literals read
+exactly, and one place to define number and expression behavior. No third-party expression or scripting engine is used.
 
 ## Why components, not a gross and a list of deductions
 
@@ -31,7 +31,7 @@ structures before calculating a person's pay.
   is solved by the host; a flat rate can be written directly (`net / (1 - rate)`).
 * Several currencies in one structure.
 * Retroactive recalculation and arrears: a new run with corrected inputs; comparing runs is the caller's job.
-* Rhai (or any other `f64` language).
+* A third-party scripting language, or any other `f64` one: formulas are SFL only.
 * Python bindings.
 
 ## Testing
@@ -42,6 +42,6 @@ structures before calculating a person's pay.
 * `fuzz/` holds coverage-guided cargo-fuzz targets for expressions, whole runs and rule packs.
 * The `stress` example checks 100,000 or more employees against an independent plain-Rust oracle.
 * `schemas/check.py` validates examples, golden payslips and CLI output against the JSON Schemas.
-* `cargo run -- check-rules <dir>` scans a rule directory for `.cel` files and matching `.json` descriptions,
+* `cargo run -- check-rules <dir>` scans a rule directory for `.sfl` files and matching `.json` descriptions,
   then runs each described pack's test cases.
 * See [Kani verification](../kani/README.md) for formal harnesses and their current coverage.

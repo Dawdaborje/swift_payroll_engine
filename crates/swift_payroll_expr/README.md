@@ -1,7 +1,7 @@
 # swift_payroll_expr
 
-A small expression language with CEL-style syntax and **exact decimal arithmetic**, written for payroll and
-tax rules. It is the formula language of [`swift_payroll_core`](https://crates.io/crates/swift_payroll_core),
+**SFL, the Swift Formula Language**: a small expression language with **exact decimal arithmetic**, written for
+payroll and tax rules. It is the formula language of [`swift_payroll_core`](https://crates.io/crates/swift_payroll_core),
 and can be used on its own.
 
 * Every number is a [`rust_decimal::Decimal`](https://docs.rs/rust_decimal). Literals are read exactly as
@@ -31,11 +31,11 @@ calculations before evaluating anything.
 
 ## Syntax
 
-The part of CEL a rule needs: numbers, strings, `true`/`false`/`null`, lists (`[1, 2]`), maps with string keys
+What a rule needs: numbers, strings, `true`/`false`/`null`, lists (`[1, 2]`), maps with string keys
 (`{'a': 1}`), names, `a.b` and `a[i]`, function calls, unary `-` and `!`, `* / %`, `+ -`, comparisons, `in`,
 `&&`, `||`, `cond ? a : b`, and `//` comments.
 
-It is **not** full CEL: there are no macros (`has`, `map`, `all`), no separate integer and double types and no
+There are no macros (`has`, `map`, `all`), no separate integer and double types and no
 timestamps.
 
 ## Built-in functions

@@ -245,6 +245,31 @@ mod precision_serde {
     }
 }
 
+/// A decision table. Each rule has one cell per column, and the first rule whose cells all match gives the
+/// amount. A cell is `-` (any value), a value to compare with (`"'A'"`), or a condition using `_` for the
+/// column's value (`"_ >= 10"`).
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct Table {
+    /// The expressions the rules test, one per column.
+    pub inputs: Vec<String>,
+    /// The rules, tried from the top.
+    pub rules: Vec<TableRule>,
+    /// The amount when no rule matches. Without one, no match is an error.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub default: Option<String>,
+}
+
+/// One row of a [`Table`].
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct TableRule {
+    /// One cell per column.
+    pub when: Vec<String>,
+    /// The amount, an expression.
+    pub then: String,
+}
+
 /// One line of the payslip, and how its amount is found.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
@@ -265,6 +290,9 @@ pub struct Component {
     /// The name of an input holding the amount.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub input: Option<String>,
+    /// A decision table: the first rule whose cells all match gives the amount.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub table: Option<Table>,
     /// A condition: the component counts only when it is true.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub when: Option<String>,
@@ -293,6 +321,7 @@ impl Component {
             formula: None,
             amount: None,
             input: None,
+            table: None,
             when: None,
             tags: Vec::new(),
             round: None,

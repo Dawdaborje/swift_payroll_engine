@@ -641,3 +641,68 @@ fn an_explanation_names_the_tags_it_totals() -> Test {
     assert_eq!(social.explain.as_ref().ok_or("no explanation")?.reads, vec!["total(\"pensionable\")".to_string()]);
     Ok(())
 }
+
+fn table_structure(default: serde_json::Value) -> Result<Structure, serde_json::Error> {
+    serde_json::from_value(json!({
+        "id": "t", "version": "1", "currency": "GMD",
+        "inputs": [{ "name": "base_salary", "type": "number" }, { "name": "grade", "type": "text" }, { "name": "years", "default": 0 }],
+        "components": [
+            { "id": "base", "label": "Base", "kind": "earning", "input": "base_salary" },
+            { "id": "housing", "label": "Housing", "kind": "earning", "table": {
+                "inputs": ["grade", "years"],
+                "rules": [
+                    { "when": ["'A'", "_ >= 10"], "then": "base * 0.25" },
+                    { "when": ["'A'", "-"], "then": "base * 0.20" },
+                    { "when": ["'B'", "between(_, 0, 99)"], "then": "base * 0.10" }
+                ],
+                "default": default
+            } }
+        ]
+    }))
+}
+
+#[test]
+fn a_decision_table_takes_the_first_matching_rule() -> Test {
+    let compiled = Compiled::new(&table_structure(json!("0"))?)?;
+    let housing = |grade: &str, years: i32| -> Result<String, Box<dyn std::error::Error>> {
+        let slip = compiled.run(&person(json!({ "base_salary": 1000, "grade": grade, "years": years }))?)?;
+        Ok(slip.lines.iter().find(|l| l.id == "housing").ok_or("no housing line")?.amount.to_string())
+    };
+    assert_eq!(housing("A", 12)?, "250.00");
+    assert_eq!(housing("A", 3)?, "200.00");
+    assert_eq!(housing("B", 3)?, "100.00");
+    assert_eq!(housing("C", 3)?, "0.00", "the default");
+    Ok(())
+}
+
+#[test]
+fn a_decision_table_without_a_default_refuses_an_unmatched_person() -> Test {
+    let compiled = Compiled::new(&table_structure(serde_json::Value::Null)?)?;
+    let result = compiled.run(&person(json!({ "base_salary": 1000, "grade": "C" }))?);
+    assert!(matches!(result, Err(EngineError::Component { kind: ComponentErrorKind::NotANumber, .. })), "{result:?}");
+    Ok(())
+}
+
+#[test]
+fn a_decision_table_is_checked_when_compiled() -> Test {
+    let mut s = table_structure(json!("0"))?;
+    s.components[1].table.as_mut().ok_or("no table")?.rules[0].when.pop();
+    assert!(Compiled::new(&s).is_err(), "a rule with too few cells");
+    let mut s = table_structure(json!("0"))?;
+    s.components[1].formula = Some("1".into());
+    assert!(Compiled::new(&s).is_err(), "a table and a formula");
+    let mut s = table_structure(json!("0"))?;
+    s.components[1].table.as_mut().ok_or("no table")?.rules[1].then = "no_such_name".into();
+    assert!(Compiled::new(&s).is_err(), "an unknown name in a result");
+    Ok(())
+}
+
+#[test]
+fn a_shadowed_rule_is_warned_about() -> Test {
+    let mut s = table_structure(json!("0"))?;
+    let rules = &mut s.components[1].table.as_mut().ok_or("no table")?.rules;
+    rules.insert(1, crate::TableRule { when: vec!["-".into(), "-".into()], then: "0".into() });
+    let warnings = Compiled::new(&s)?.warnings().to_vec();
+    assert_eq!(warnings, [crate::Warning::UnreachableRule { component: "housing".into(), rule: 3 }, crate::Warning::UnreachableRule { component: "housing".into(), rule: 4 }]);
+    Ok(())
+}

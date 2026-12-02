@@ -60,7 +60,7 @@ fn check_rules(dir: &std::path::Path) -> Result<bool, String> {
             // Not `path.is_dir()`: that follows a symlink, and a link back up the tree would loop forever.
             if entry.file_type().map_err(|e| format!("{}: {e}", path.display()))?.is_dir() {
                 stack.push(path);
-            } else if path.extension().is_some_and(|e| e == "cel") {
+            } else if path.extension().is_some_and(|e| e == "sfl") {
                 let meta = path.with_extension("json");
                 let expression = std::fs::read_to_string(&path).map_err(|e| format!("{}: {e}", path.display()))?;
                 if !meta.exists() {

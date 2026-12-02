@@ -97,7 +97,7 @@ and `in` cannot be used as names. Names must be unique across all three groups.
 |---|---|
 | `id`, `label` | `id` is the name formulas use; `label` is shown on the payslip. |
 | `kind` | `earning`, `deduction`, `employer`, or `info`. |
-| exactly one of `formula`, `amount`, `input` | Calculate an expression, use a fixed amount (a JSON number, or decimal text such as `"1500.50"`), or read a declared input. The result must be numeric. |
+| exactly one of `formula`, `amount`, `input`, `table` | Calculate an expression, use a fixed amount (a JSON number, or decimal text such as `"1500.50"`), read a declared input, or look the amount up in a [decision table](#decision-tables). The result must be numeric. |
 | `when` | A boolean condition. If false, the line is zero and `applied` is false. |
 | `tags` | Additional groups for `total("tag")`. The component's `kind` is always an implicit tag. A false `when` contributes zero. |
 | `round` | Overrides the structure's rounding for this line, using the same `{ "digits", "mode" }` shape. |
@@ -108,6 +108,27 @@ Lines are displayed in the order written in the structure; formulas are evaluate
 accepts a literal tag string and sums the rounded amounts of applied lines carrying that tag. Gross includes
 earnings, deductions are totaled separately, and employer contributions are on top of pay. Info lines do not
 contribute to those three totals.
+
+### Decision tables
+
+```json
+{ "id": "housing", "label": "Housing", "kind": "earning", "table": {
+  "inputs": ["grade", "years_service"],
+  "rules": [
+    { "when": ["'A'", "_ >= 10"], "then": "base * 0.25" },
+    { "when": ["'A'", "-"],       "then": "base * 0.20" },
+    { "when": ["'B'", "-"],       "then": "base * 0.10" }
+  ],
+  "default": "0"
+} }
+```
+
+`inputs` are expressions (one per column); each rule has one cell per column and the **first** rule whose cells
+all match gives its `then`. A cell is `-` (any value), a value to compare with (`'A'` means `_ == 'A'`), or a
+condition using `_` for the column's value (`_ >= 10`, `between(_, 5, 9)`, `_ in ['A', 'B']`). Without a
+`default`, a person no rule matches is an error. The table is compiled into one expression, so ordering,
+cycle checks, rounding and `--explain` work as for a formula (the explanation's source reads
+`decision table (N rules)`). A rule that an earlier rule always catches is reported as a warning.
 
 ### Holding net pay at zero
 
@@ -173,7 +194,7 @@ line's formula or condition.
 
 ## Rule packs
 
-A rule pack consists of a `.cel` expression and a matching `.json` description in the companion
+A rule pack consists of a `.sfl` expression and a matching `.json` description in the companion
 [`swift_tax_rules`](https://github.com/borjes-tech/swift_tax_rules) repository.
 
 | Field | Meaning |
@@ -195,4 +216,4 @@ pack must be in force on the pay date given with `PackChecks::on`. Without a pay
 (`NotInForce`), so last year's table never runs unseen; `PackChecks::any_date` skips the date for tests only.
 
 `cargo run -- check-rules <dir>` checks packs under a directory; a description with no tests is reported as a
-failure, while a `.cel` file without a description is reported as pending.
+failure, while a `.sfl` file without a description is reported as pending.

@@ -25,8 +25,8 @@ swift_payroll_engine check-rules <dir>
   payslip, only the totals with `--summary`, or an error record. A malformed line or a failing person is
   reported and processing continues.
 * `--explain` adds, to every line, the formula, input or fixed amount it came from and the names it read.
-* `check-rules <dir>` loads every rule pack (`.cel` expression plus `.json` description) under a directory and
-  runs each pack's own tests. A pack with no tests fails; a `.cel` file without a description is reported as
+* `check-rules <dir>` loads every rule pack (`.sfl` expression plus `.json` description) under a directory and
+  runs each pack's own tests. A pack with no tests fails; a `.sfl` file without a description is reported as
   pending.
 
 Warnings about a structure (an input or constant that nothing reads) are printed to standard error.

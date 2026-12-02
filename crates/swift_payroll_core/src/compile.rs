@@ -4,7 +4,7 @@ use std::fmt;
 use std::hash::{BuildHasherDefault, Hasher};
 
 use rust_decimal::Decimal;
-use swift_payroll_expr::{builtins::check_bracket_table, compile, Expr, Precision, Value};
+use swift_payroll_expr::{builtins::check_bracket_table, compile, decision_table, is_any, Expr, Precision, Value};
 
 use crate::convert::{number_from_text, value_from_json};
 use crate::error::EngineError;
@@ -73,6 +73,13 @@ pub enum Warning {
     UnusedInput(String),
     /// A constant no formula or condition reads.
     UnusedConstant(String),
+    /// A rule of a decision table that can never be chosen, because an earlier rule matches everything it does.
+    UnreachableRule {
+        /// The component with the table.
+        component: String,
+        /// The rule's position, from 1.
+        rule: usize,
+    },
     /// Amounts are rounded to a number of decimal places the currency does not have (yen to 2 places,
     /// dinars to 2 instead of 3). `component` is `None` for the structure's own rounding.
     CurrencyDigits {
@@ -92,6 +99,9 @@ impl fmt::Display for Warning {
         match self {
             Warning::UnusedInput(name) => write!(f, "the input `{name}` is declared but nothing reads it"),
             Warning::UnusedConstant(name) => write!(f, "the constant `{name}` is declared but nothing reads it"),
+            Warning::UnreachableRule { component, rule } => {
+                write!(f, "rule {rule} of the table in `{component}` is never reached: an earlier rule matches everything it does")
+            }
             Warning::CurrencyDigits { currency, component, digits, minor_units } => {
                 let what = component.as_ref().map_or("amounts".to_string(), |c| format!("`{c}`"));
                 write!(f, "{what} are rounded to {digits} decimal places, but {currency} has {minor_units}")
@@ -233,9 +243,9 @@ impl Compiled {
         let mut items = Vec::new();
         for component in &structure.components {
             let id = component.id.as_str();
-            let sources = [component.formula.is_some(), component.amount.is_some(), component.input.is_some()].iter().filter(|b| **b).count();
+            let sources = [component.formula.is_some(), component.amount.is_some(), component.input.is_some(), component.table.is_some()].iter().filter(|b| **b).count();
             if sources != 1 {
-                return Err(bad_in(id, format!("`{id}` needs exactly one of formula, amount and input")));
+                return Err(bad_in(id, format!("`{id}` needs exactly one of formula, amount, input and table")));
             }
             let input = match &component.input {
                 Some(input) => {
@@ -260,7 +270,14 @@ impl Compiled {
                 },
                 None => None,
             };
-            let formula = component.formula.as_deref().map(|f| compile(f).map_err(|e| bad_in(id, format!("`{id}`: formula: {e}")))).transpose()?;
+            let formula = match &component.table {
+                Some(table) => {
+                    let columns: Vec<&str> = table.inputs.iter().map(String::as_str).collect();
+                    let rules: Vec<(Vec<&str>, &str)> = table.rules.iter().map(|r| (r.when.iter().map(String::as_str).collect(), r.then.as_str())).collect();
+                    Some(decision_table(&columns, &rules, table.default.as_deref()).map_err(|e| bad_in(id, format!("`{id}`: table: {e}")))?)
+                }
+                None => component.formula.as_deref().map(|f| compile(f).map_err(|e| bad_in(id, format!("`{id}`: formula: {e}")))).transpose()?,
+            };
             let when = component.when.as_deref().map(|w| compile(w).map_err(|e| bad_in(id, format!("`{id}`: when: {e}")))).transpose()?;
             let mut tags = vec![component.kind.tag().to_string()];
             for tag in &component.tags {
@@ -422,6 +439,16 @@ impl Compiled {
         let mut warnings = Vec::new();
         warnings.extend(structure.inputs.iter().filter(|s| !read.contains(&s.name)).map(|s| Warning::UnusedInput(s.name.clone())));
         warnings.extend(structure.constants.keys().filter(|name| !read.contains(*name)).map(|name| Warning::UnusedConstant(name.clone())));
+        for item in &items {
+            let Some(table) = &item.component.table else { continue };
+            for (n, rule) in table.rules.iter().enumerate() {
+                // Shadowed when an earlier rule accepts anything, or has exactly the same cells.
+                let shadowed = table.rules[..n].iter().any(|e| e.when.iter().all(|c| is_any(c)) || e.when == rule.when);
+                if shadowed {
+                    warnings.push(Warning::UnreachableRule { component: item.component.id.clone(), rule: n + 1 });
+                }
+            }
+        }
         if let Some(minor) = minor_units(&structure.currency) {
             let wrong = |component: Option<String>, rounding: Rounding| {
                 (rounding.digits() != minor).then(|| Warning::CurrencyDigits {

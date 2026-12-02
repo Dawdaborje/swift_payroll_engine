@@ -63,7 +63,7 @@ pub use compile::{Compiled, Warning};
 pub use convert::{value_from_json, value_to_json};
 pub use error::{ComponentErrorKind, EngineError, Total};
 pub use model::{
-    Calculation, Component, Detail, Explanation, Input, InputSpec, InputType, Kind, Line, Mode, NegativeNet, Payslip, Rounding, Structure, Summary,
+    Calculation, Component, Detail, Explanation, Input, InputSpec, InputType, Kind, Line, Mode, NegativeNet, Payslip, Rounding, Structure, Summary, Table, TableRule,
 };
 pub use rules::{PackChecks, PackInfo, RuleError, RuleErrorKind, RulePack, RuleTest};
 /// The number type of every amount, so a caller can add them up without converting each one to text.

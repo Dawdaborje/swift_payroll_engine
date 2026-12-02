@@ -8,7 +8,7 @@ using the structure's settings (two digits by default).
   hundredths). Nothing goes through binary floating point, so `0.1 + 0.2` is `0.3` and a payslip can be
   reproduced years later. A structure can set `"precision": "exact"` to make any result that cannot be held
   exactly an error instead of rounding it far below a cent.
-* **Formulas in a small CEL-style language** ([`swift_payroll_expr`](./crates/swift_payroll_expr)): conditions,
+* **Formulas in SFL, the Swift Formula Language** ([`swift_payroll_expr`](./crates/swift_payroll_expr)): conditions,
   `min`/`max`/`round`, `pct`, `prorate`, and `bracket(x, table)` for progressive tax. No loops, no side effects.
 * **Components find their own order.** A formula names other components and adds up tagged groups with
   `total("tag")`; the engine sorts them by what they need, and refuses a loop, an unknown name, or a typo
@@ -54,7 +54,7 @@ Kani proof harnesses and their current coverage are documented in [kani/README.m
 
 | Crate | What it is |
 |---|---|
-| [`swift_payroll_expr`](./crates/swift_payroll_expr) | The expression language (exact decimals, CEL syntax). |
+| [`swift_payroll_expr`](./crates/swift_payroll_expr) | SFL, the Swift Formula Language (exact decimals). |
 | [`swift_payroll_core`](./crates/swift_payroll_core) | Structures, compiling, calculating, rule packs. |
 | [`swift_payroll_engine`](./swift_payroll_engine) | The command line. |
 

@@ -1,7 +1,7 @@
 run-tests:
     cargo test -- --nocapture
 
-# Scale test: employees x CEL rules, checked against an independent oracle (see example_data/README.md).
+# Scale test: employees x SFL rules, checked against an independent oracle (see example_data/README.md).
 stress employees="100000" rules="10000":
     cargo run -p swift_payroll_engine --release --example stress -- run --employees {{employees}} --rules {{rules}}
 

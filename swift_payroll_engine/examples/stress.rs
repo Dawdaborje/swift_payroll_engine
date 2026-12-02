@@ -1,4 +1,4 @@
-//! Scale / soak harness: many employees x many CEL tax rules, with an independent oracle.
+//! Scale / soak harness: many employees x many SFL tax rules, with an independent oracle.
 //!
 //!   cargo run --release -p swift_payroll_engine --example stress -- run --employees 1000000 --rules 10000
 //!   cargo run --release -p swift_payroll_engine --example stress -- gen --rules 10000 --employees 1000 --out example_data/stress_structure_10k.json
@@ -8,7 +8,7 @@
 //!   1. invariants: line count, totals are the sums of their lines, net = gross - deductions;
 //!      (`--full` builds and checks the whole payslip of everyone; otherwise most people use `summarize`);
 //!   2. an oracle: every rule is recomputed in plain Rust from the same parameters that generated its
-//!      CEL text (`--oracle-every 1` = every employee, default 997 = a sample, always the first 200);
+//!      SFL text (`--oracle-every 1` = every employee, default 997 = a sample, always the first 200);
 //!   3. fault isolation: ~0.1% of employees are deliberately broken and must fail *alone*.
 //!
 //! It prints throughput, peak memory, and an order-independent checksum of all net pay, which must be
@@ -23,7 +23,7 @@ use serde_json::{json, Value as Json};
 use swift_payroll_core::{Compiled, Input, Payslip, Structure};
 
 // ---------------------------------------------------------------------------------------------------
-// Rules: one description produces both the CEL text and the plain-Rust oracle.
+// Rules: one description produces both the SFL text and the plain-Rust oracle.
 
 #[derive(Clone, Debug)]
 enum Tmpl {
