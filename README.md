@@ -1,3 +1,7 @@
+<p align="center">
+  <img src="docs/logo.svg" alt="Swift Payroll Engine" width="420">
+</p>
+
 # Swift Payroll Engine
 
 A payroll calculation engine in Rust. A **salary structure** (earnings, deductions, employer contributions,
