@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 160" width="640" height="160" role="img" aria-label="Swift Payroll Engine">
+  <title>Swift Payroll Engine</title>
+  <style>
+    .t{fill:#0F172A} .s{fill:#475569}
+    @media (prefers-color-scheme: dark){ .t{fill:#F1F5F9} .s{fill:#94A3B8} }
+  </style>
+  <g transform="translate(20 20)"><rect x="2" y="2" width="116" height="116" rx="28" fill="#0F172A" stroke="#0D9488" stroke-width="4"/>
+<ellipse cx="34" cy="60" rx="15" ry="26" fill="none" stroke="#fff" stroke-width="10"/>
+<circle cx="60" cy="86" r="7.5" fill="#F59E0B"/>
+<ellipse cx="86" cy="60" rx="15" ry="26" fill="none" stroke="#fff" stroke-width="10"/></g>
+  <text class="t" x="170" y="82" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="52" font-weight="800" letter-spacing="-1">swift</text>
+  <text class="s" x="172" y="116" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="26" font-weight="500" letter-spacing="1">payroll engine</text>
+</svg>
