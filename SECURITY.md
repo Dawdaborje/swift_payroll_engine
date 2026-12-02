@@ -32,7 +32,7 @@ scope:
 
 * a payslip amount that differs from what the structure and the documented rules say, without an error;
 * a panic, stack overflow, unbounded memory use or hang caused by an expression, structure, rule pack or input
-  (the expression language is meant to fail cleanly on hostile input);
+  (SFL, the formula language, is meant to fail cleanly on hostile input);
 * one person's input affecting another person's payslip;
 * an input, field or rule-pack check that can be bypassed (an unknown field or input accepted, an unverified or
   out-of-date pack accepted without `PackChecks` allowing it).

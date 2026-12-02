@@ -146,9 +146,9 @@ a pension contribution that was never taken (and tax would be under-withheld), o
 on it. Such a structure is refused when it is compiled; work the figure out from inputs and earnings, or use
 `error` and let the host decide what to take.
 
-## Expressions
+## Expressions (SFL)
 
-The language supports numeric and string literals, `true`/`false`/`null`, lists (`[1, 2]`), maps with string
+SFL, the Swift Formula Language, supports numeric and string literals, `true`/`false`/`null`, lists (`[1, 2]`), maps with string
 keys (`{'a': 1}`), names, member access (`a.b`), indexing (`a[i]`), function calls, parentheses, unary `!` and
 `-`, arithmetic `* / % + -`, comparisons `< <= > >= == !=`, membership `in`, boolean `&&` and `||`, conditional
 expressions (`condition ? yes : no`), and `//` comments. There are no loop or assignment expressions.

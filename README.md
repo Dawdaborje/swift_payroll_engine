@@ -40,7 +40,7 @@ configures a structure is responsible for it matching the law that applies.
 ## Try it
 
 ```bash
-cargo test --workspace                       # expression language, engine, golden payslips, rule packs
+cargo test --workspace                       # SFL, engine, golden payslips, rule packs
 cargo run -- --input example_data/demo_run.json --explain
 cargo run -- check-rules ../swift_tax_rules/countries   # with swift_tax_rules cloned next to this repository
 ```
@@ -59,7 +59,7 @@ Kani proof harnesses and their current coverage are documented in [kani/README.m
 | [`swift_payroll_engine`](./swift_payroll_engine) | The command line. |
 
 ```text
-crates/swift_payroll_expr/     the expression language
+crates/swift_payroll_expr/     SFL, the Swift Formula Language
 crates/swift_payroll_core/     the payroll kernel (golden payslips in tests/golden/)
 swift_payroll_engine/          command line, plus the stress and wasm_bench examples
 example_data/                  a worked run and the stress data set

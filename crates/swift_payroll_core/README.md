@@ -1,7 +1,7 @@
 # swift_payroll_core
 
 Payroll calculation: a salary structure of components with exact-decimal formulas, evaluated in
-dependency order. Formulas are written in the expression language of
+dependency order. Formulas are written in SFL, the Swift Formula Language, of
 [`swift_payroll_expr`](https://crates.io/crates/swift_payroll_expr).
 
 ## Core types
