@@ -1,0 +1,1 @@
+{"nodes": [{"id": "pkg_swift_payroll_engine", "label": "swift-payroll-engine", "file_type": "code", "type": "package", "ecosystem": "python", "source_file": "bindings/swift_payroll_py/pyproject.toml", "source_location": "L1"}], "edges": []}

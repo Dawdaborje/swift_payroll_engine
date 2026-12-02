@@ -1,0 +1,446 @@
+{
+  ".github/workflows/ci.yml": {
+    "mtime": 1795795950.9536488,
+    "seen": 1795821746.6244664,
+    "ast_hash": "2a6c7424da1a3d13cf4a0e0d5dbf53af",
+    "semantic_hash": "2a6c7424da1a3d13cf4a0e0d5dbf53af"
+  },
+  "Cargo.toml": {
+    "mtime": 1795793630.5053144,
+    "seen": 1795821746.624486,
+    "ast_hash": "5460d52b22d3aa53e2cb142de74eb42c",
+    "semantic_hash": "5460d52b22d3aa53e2cb142de74eb42c"
+  },
+  "bindings/swift_payroll_js/Cargo.toml": {
+    "mtime": 1795793705.8049777,
+    "seen": 1795821746.6244915,
+    "ast_hash": "f93cf408b850db7569a4f9c330b70081",
+    "semantic_hash": "f93cf408b850db7569a4f9c330b70081"
+  },
+  "bindings/swift_payroll_js/src/lib.rs": {
+    "mtime": 1795799223.6265435,
+    "seen": 1795821746.6244948,
+    "ast_hash": "00096b9f6bdaf30e34ab4556a86c7cd6",
+    "semantic_hash": "00096b9f6bdaf30e34ab4556a86c7cd6"
+  },
+  "bindings/swift_payroll_js/tests/payroll.test.mjs": {
+    "mtime": 1795799214.6651978,
+    "seen": 1795821746.624498,
+    "ast_hash": "9b2f53f9ba96f6e46661515c9141930e",
+    "semantic_hash": "9b2f53f9ba96f6e46661515c9141930e"
+  },
+  "bindings/swift_payroll_py/Cargo.toml": {
+    "mtime": 1795793605.42183,
+    "seen": 1795821746.624501,
+    "ast_hash": "a1c43acdcb363a1294b5126cde455d12",
+    "semantic_hash": "a1c43acdcb363a1294b5126cde455d12"
+  },
+  "bindings/swift_payroll_py/pyproject.toml": {
+    "mtime": 1795793619.8376937,
+    "seen": 1795821746.624505,
+    "ast_hash": "ed1d975341fe8cb1670c5efdfcdd6cb4",
+    "semantic_hash": "ed1d975341fe8cb1670c5efdfcdd6cb4"
+  },
+  "bindings/swift_payroll_py/src/lib.rs": {
+    "mtime": 1795799214.752201,
+    "seen": 1795821746.624508,
+    "ast_hash": "0c28e4d032f6646b6d7bfc5993540818",
+    "semantic_hash": "0c28e4d032f6646b6d7bfc5993540818"
+  },
+  "bindings/swift_payroll_py/swift_payroll_engine/__init__.py": {
+    "mtime": 1795793619.8131034,
+    "seen": 1795821746.624511,
+    "ast_hash": "8f6af610bf03d7a6e2af63a49079b812",
+    "semantic_hash": "8f6af610bf03d7a6e2af63a49079b812"
+  },
+  "bindings/swift_payroll_py/tests/test_payroll.py": {
+    "mtime": 1795799214.6783576,
+    "seen": 1795821746.624514,
+    "ast_hash": "fb3c94c697a342fe95cc7c677a1b6364",
+    "semantic_hash": "fb3c94c697a342fe95cc7c677a1b6364"
+  },
+  "crates/swift_payroll_core/Cargo.toml": {
+    "mtime": 1795617124.8949752,
+    "seen": 1795821746.624517,
+    "ast_hash": "ca199eb5150711f17da9477b9ea87945",
+    "semantic_hash": "ca199eb5150711f17da9477b9ea87945"
+  },
+  "crates/swift_payroll_core/src/compile.rs": {
+    "mtime": 1795617824.79709,
+    "seen": 1795821746.6245213,
+    "ast_hash": "b366ae5b580f439b75f7a6ec30240882",
+    "semantic_hash": "b366ae5b580f439b75f7a6ec30240882"
+  },
+  "crates/swift_payroll_core/src/convert.rs": {
+    "mtime": 1795617824.7980905,
+    "seen": 1795821746.624524,
+    "ast_hash": "c78ca41634b0b023b772e9ce5ba56d15",
+    "semantic_hash": "c78ca41634b0b023b772e9ce5ba56d15"
+  },
+  "crates/swift_payroll_core/src/error.rs": {
+    "mtime": 1795799159.9813643,
+    "seen": 1795821746.6245272,
+    "ast_hash": "ad0b1aba920f53ca3ee5c3d0549fd00e",
+    "semantic_hash": "ad0b1aba920f53ca3ee5c3d0549fd00e"
+  },
+  "crates/swift_payroll_core/src/lib.rs": {
+    "mtime": 1795617824.799091,
+    "seen": 1795821746.6245298,
+    "ast_hash": "0808c172c9995a7b3f84dcab906dd001",
+    "semantic_hash": "0808c172c9995a7b3f84dcab906dd001"
+  },
+  "crates/swift_payroll_core/src/model.rs": {
+    "mtime": 1795617824.8010921,
+    "seen": 1795821746.6245325,
+    "ast_hash": "43c5db287398c5eed1f8f6b99715a993",
+    "semantic_hash": "43c5db287398c5eed1f8f6b99715a993"
+  },
+  "crates/swift_payroll_core/src/rules.rs": {
+    "mtime": 1795617824.806095,
+    "seen": 1795821746.624535,
+    "ast_hash": "c7bbd27f72a55873dd019f6bb0231916",
+    "semantic_hash": "c7bbd27f72a55873dd019f6bb0231916"
+  },
+  "crates/swift_payroll_core/src/run.rs": {
+    "mtime": 1795799270.7475212,
+    "seen": 1795821746.6245382,
+    "ast_hash": "b885a82ae0c413278f7d989dd7afa281",
+    "semantic_hash": "b885a82ae0c413278f7d989dd7afa281"
+  },
+  "crates/swift_payroll_core/src/tests.rs": {
+    "mtime": 1795799327.7869272,
+    "seen": 1795821746.624541,
+    "ast_hash": "73c53db3796f0bb30c4f97f2dd66fad9",
+    "semantic_hash": "73c53db3796f0bb30c4f97f2dd66fad9"
+  },
+  "crates/swift_payroll_core/tests/fuzz.rs": {
+    "mtime": 1795800389.4784567,
+    "seen": 1795821746.6245441,
+    "ast_hash": "8f42392991e26a10e09c280eed4f8bfb",
+    "semantic_hash": "8f42392991e26a10e09c280eed4f8bfb"
+  },
+  "crates/swift_payroll_core/tests/golden.rs": {
+    "mtime": 1795617778.1982267,
+    "seen": 1795821746.6245472,
+    "ast_hash": "74cf2712bbbc4c9dd498765fe73157b0",
+    "semantic_hash": "74cf2712bbbc4c9dd498765fe73157b0"
+  },
+  "crates/swift_payroll_core/tests/golden/bands.json": {
+    "mtime": 1795617762.1069493,
+    "seen": 1795821746.62455,
+    "ast_hash": "988fac3163c6e78949dea5bc47e1b72e",
+    "semantic_hash": "988fac3163c6e78949dea5bc47e1b72e"
+  },
+  "crates/swift_payroll_core/tests/golden/cuts.json": {
+    "mtime": 1795617762.100303,
+    "seen": 1795821746.6245532,
+    "ast_hash": "74764eb3811016f99926cb8ca2898d65",
+    "semantic_hash": "74764eb3811016f99926cb8ca2898d65"
+  },
+  "crates/swift_payroll_core/tests/golden/demo.json": {
+    "mtime": 1795617762.087996,
+    "seen": 1795821746.624556,
+    "ast_hash": "222e220a75d76fae00e5a7274bb9532c",
+    "semantic_hash": "222e220a75d76fae00e5a7274bb9532c"
+  },
+  "crates/swift_payroll_core/tests/golden/exact.json": {
+    "mtime": 1795617762.112077,
+    "seen": 1795821746.6245596,
+    "ast_hash": "c1ebedd2cfea7395dcc2d1bf8e45f36b",
+    "semantic_hash": "c1ebedd2cfea7395dcc2d1bf8e45f36b"
+  },
+  "crates/swift_payroll_core/tests/golden/rounding.json": {
+    "mtime": 1795617762.094296,
+    "seen": 1795821746.6245623,
+    "ast_hash": "e25b7484632ebfe5f1f62f3f21d3a8de",
+    "semantic_hash": "e25b7484632ebfe5f1f62f3f21d3a8de"
+  },
+  "crates/swift_payroll_core/tests/rulepack.rs": {
+    "mtime": 1795617824.826106,
+    "seen": 1795821746.6245654,
+    "ast_hash": "8374de14ac90efa39cb17ea97df4a1d4",
+    "semantic_hash": "8374de14ac90efa39cb17ea97df4a1d4"
+  },
+  "crates/swift_payroll_expr/Cargo.toml": {
+    "mtime": 1795617124.9001245,
+    "seen": 1795821746.6245677,
+    "ast_hash": "90d32eabffc7b1f606ec2b4ee861473b",
+    "semantic_hash": "90d32eabffc7b1f606ec2b4ee861473b"
+  },
+  "crates/swift_payroll_expr/src/arith.rs": {
+    "mtime": 1795617824.8321095,
+    "seen": 1795821746.6245706,
+    "ast_hash": "94b2ae25880a222bdf9ecdc6d72bfd8c",
+    "semantic_hash": "94b2ae25880a222bdf9ecdc6d72bfd8c"
+  },
+  "crates/swift_payroll_expr/src/ast.rs": {
+    "mtime": 1795617824.8341105,
+    "seen": 1795821746.6245735,
+    "ast_hash": "620b8654181975e09011787d5a948028",
+    "semantic_hash": "620b8654181975e09011787d5a948028"
+  },
+  "crates/swift_payroll_expr/src/builtins.rs": {
+    "mtime": 1795799259.2466562,
+    "seen": 1795821746.624576,
+    "ast_hash": "0b1dae7d939e572248c89d5da118ed32",
+    "semantic_hash": "0b1dae7d939e572248c89d5da118ed32"
+  },
+  "crates/swift_payroll_expr/src/error.rs": {
+    "mtime": 1795616922.4731505,
+    "seen": 1795821746.6245787,
+    "ast_hash": "98a4e5b67fb2b851f6b0a24ece522225",
+    "semantic_hash": "98a4e5b67fb2b851f6b0a24ece522225"
+  },
+  "crates/swift_payroll_expr/src/eval.rs": {
+    "mtime": 1795799259.2461064,
+    "seen": 1795821746.6245818,
+    "ast_hash": "b1f6b2332e726885b117e8819c4ce1fd",
+    "semantic_hash": "b1f6b2332e726885b117e8819c4ce1fd"
+  },
+  "crates/swift_payroll_expr/src/lib.rs": {
+    "mtime": 1795617161.0233045,
+    "seen": 1795821746.6245847,
+    "ast_hash": "5259e16a3442264923ef0d74dc0ffc3f",
+    "semantic_hash": "5259e16a3442264923ef0d74dc0ffc3f"
+  },
+  "crates/swift_payroll_expr/src/parse.rs": {
+    "mtime": 1795617824.842115,
+    "seen": 1795821746.6245878,
+    "ast_hash": "23fde3a67a43e7ca7246bfef6c06bea3",
+    "semantic_hash": "23fde3a67a43e7ca7246bfef6c06bea3"
+  },
+  "crates/swift_payroll_expr/src/tests.rs": {
+    "mtime": 1795799259.2500165,
+    "seen": 1795821746.6245904,
+    "ast_hash": "efc67abf7af8c5d101aa71afb1d5197d",
+    "semantic_hash": "efc67abf7af8c5d101aa71afb1d5197d"
+  },
+  "crates/swift_payroll_expr/src/value.rs": {
+    "mtime": 1795617098.75247,
+    "seen": 1795821746.6245928,
+    "ast_hash": "db4a0465f235d166aebe004b7f9e6435",
+    "semantic_hash": "db4a0465f235d166aebe004b7f9e6435"
+  },
+  "crates/swift_payroll_expr/tests/fuzz.rs": {
+    "mtime": 1795800310.2144954,
+    "seen": 1795821746.6245954,
+    "ast_hash": "c5858e59f54939083d3dcc450e9bb20f",
+    "semantic_hash": "c5858e59f54939083d3dcc450e9bb20f"
+  },
+  "example_data/demo_run.json": {
+    "mtime": 1791574971.0360935,
+    "seen": 1795821746.6245983,
+    "ast_hash": "39dd94aa410cf92f2e6c06e46575b9bc",
+    "semantic_hash": "39dd94aa410cf92f2e6c06e46575b9bc"
+  },
+  "example_data/odoo_style_baseline.py": {
+    "mtime": 1793923217.6743393,
+    "seen": 1795821746.6246016,
+    "ast_hash": "eff421e82f233d7b30f1c3bd6af979cb",
+    "semantic_hash": "eff421e82f233d7b30f1c3bd6af979cb"
+  },
+  "example_data/stress_structure_10k.json": {
+    "mtime": 1793916668.403294,
+    "seen": 1795821746.6246061,
+    "ast_hash": "52c8d58a03e98052a508ff619855b5b1",
+    "semantic_hash": "52c8d58a03e98052a508ff619855b5b1"
+  },
+  "fuzz/Cargo.toml": {
+    "mtime": 1795651277.395552,
+    "seen": 1795821746.6246092,
+    "ast_hash": "6b9a48c71bebe029ac7615004e403044",
+    "semantic_hash": "6b9a48c71bebe029ac7615004e403044"
+  },
+  "fuzz/corpus/structure/demo_run.json": {
+    "mtime": 1795651256.8358696,
+    "seen": 1795821746.6246123,
+    "ast_hash": "39dd94aa410cf92f2e6c06e46575b9bc",
+    "semantic_hash": "39dd94aa410cf92f2e6c06e46575b9bc"
+  },
+  "fuzz/fuzz_targets/expr.rs": {
+    "mtime": 1795651256.8248725,
+    "seen": 1795821746.6246188,
+    "ast_hash": "4c3cb4e6312eeacebdbad18e83d96f51",
+    "semantic_hash": "4c3cb4e6312eeacebdbad18e83d96f51"
+  },
+  "fuzz/fuzz_targets/rule_pack.rs": {
+    "mtime": 1795651256.8288715,
+    "seen": 1795821746.624621,
+    "ast_hash": "bcf55ef3a26c021e5949c6082a680f34",
+    "semantic_hash": "bcf55ef3a26c021e5949c6082a680f34"
+  },
+  "fuzz/fuzz_targets/structure.rs": {
+    "mtime": 1795651256.8268719,
+    "seen": 1795821746.6246238,
+    "ast_hash": "7667e39781059eabc04067de441c8802",
+    "semantic_hash": "7667e39781059eabc04067de441c8802"
+  },
+  "schemas/check.py": {
+    "mtime": 1795651225.481667,
+    "seen": 1795821746.6246266,
+    "ast_hash": "b8b64478c2cca5f26b84dd4f28ce7053",
+    "semantic_hash": "b8b64478c2cca5f26b84dd4f28ce7053"
+  },
+  "schemas/input.schema.json": {
+    "mtime": 1795651057.3770342,
+    "seen": 1795821746.6246295,
+    "ast_hash": "0993a3fbaf4cd2c2b79876dbffaecde9",
+    "semantic_hash": "0993a3fbaf4cd2c2b79876dbffaecde9"
+  },
+  "schemas/payslip.schema.json": {
+    "mtime": 1795651057.3800359,
+    "seen": 1795821746.6246326,
+    "ast_hash": "58abe92cb7fcf7b7e90f6c34aae17dbf",
+    "semantic_hash": "58abe92cb7fcf7b7e90f6c34aae17dbf"
+  },
+  "schemas/run.schema.json": {
+    "mtime": 1795651057.3780348,
+    "seen": 1795821746.6246352,
+    "ast_hash": "6b067c8ef29851db1fd66517ef190c3f",
+    "semantic_hash": "6b067c8ef29851db1fd66517ef190c3f"
+  },
+  "schemas/structure.schema.json": {
+    "mtime": 1795651057.3750331,
+    "seen": 1795821746.6246386,
+    "ast_hash": "574099b0716d2520e20abefa11a66598",
+    "semantic_hash": "574099b0716d2520e20abefa11a66598"
+  },
+  "scripts/install.sh": {
+    "mtime": 1783081375.7792645,
+    "seen": 1795821746.624671,
+    "ast_hash": "d41d8cd98f00b204e9800998ecf8427e",
+    "semantic_hash": "d41d8cd98f00b204e9800998ecf8427e"
+  },
+  "swift_payroll_engine/Cargo.toml": {
+    "mtime": 1795617124.901085,
+    "seen": 1795821746.6246743,
+    "ast_hash": "d77f5fc86866b0cdf9ea33f7bbe2de4d",
+    "semantic_hash": "d77f5fc86866b0cdf9ea33f7bbe2de4d"
+  },
+  "swift_payroll_engine/examples/stress.rs": {
+    "mtime": 1795617824.8591244,
+    "seen": 1795821746.624678,
+    "ast_hash": "443e1817e507677d77221a1990bb21af",
+    "semantic_hash": "443e1817e507677d77221a1990bb21af"
+  },
+  "swift_payroll_engine/examples/wasm_bench.rs": {
+    "mtime": 1795617824.862126,
+    "seen": 1795821746.624681,
+    "ast_hash": "caef54e55494ff4d39a2625825a00070",
+    "semantic_hash": "caef54e55494ff4d39a2625825a00070"
+  },
+  "swift_payroll_engine/src/main.rs": {
+    "mtime": 1795799195.2863326,
+    "seen": 1795821746.6246846,
+    "ast_hash": "8ecc198a44dea57b7e4555d75edb1f02",
+    "semantic_hash": "8ecc198a44dea57b7e4555d75edb1f02"
+  },
+  "CHANGELOG.md": {
+    "mtime": 1795799376.9176047,
+    "seen": 1795821746.6246874,
+    "ast_hash": "3b8cf731cd6af67ae775b2588d0ba212",
+    "semantic_hash": "3b8cf731cd6af67ae775b2588d0ba212"
+  },
+  "CONTRIBUTING.md": {
+    "mtime": 1795651000.1902695,
+    "seen": 1795821746.6246905,
+    "ast_hash": "a0d07c895feb2d99aeb1b2000479bfa1",
+    "semantic_hash": "a0d07c895feb2d99aeb1b2000479bfa1"
+  },
+  "README.md": {
+    "mtime": 1795793801.4916184,
+    "seen": 1795821746.6246934,
+    "ast_hash": "78b978be4a6f521be9b5e1fb2b992119",
+    "semantic_hash": "78b978be4a6f521be9b5e1fb2b992119"
+  },
+  "SECURITY.md": {
+    "mtime": 1795651000.0192068,
+    "seen": 1795821746.624696,
+    "ast_hash": "a6a6cff04bde7478f884d957ca7058e2",
+    "semantic_hash": "a6a6cff04bde7478f884d957ca7058e2"
+  },
+  "bindings/README.md": {
+    "mtime": 1795793797.2420928,
+    "seen": 1795821746.6246989,
+    "ast_hash": "4d05e76604f1ca59fb05f3ca3e7cc555",
+    "semantic_hash": "4d05e76604f1ca59fb05f3ca3e7cc555"
+  },
+  "bindings/swift_payroll_js/README.md": {
+    "mtime": 1795793797.245094,
+    "seen": 1795821746.6247015,
+    "ast_hash": "8a9ec9389fe1190873dbe3cf2a9bc974",
+    "semantic_hash": "8a9ec9389fe1190873dbe3cf2a9bc974"
+  },
+  "bindings/swift_payroll_py/README.md": {
+    "mtime": 1795793797.2440937,
+    "seen": 1795821746.624704,
+    "ast_hash": "577ca5117800536b006cac2dce5c7954",
+    "semantic_hash": "577ca5117800536b006cac2dce5c7954"
+  },
+  "crates/swift_payroll_core/README.md": {
+    "mtime": 1795650855.6483254,
+    "seen": 1795821746.6247065,
+    "ast_hash": "7b8d003cfc32f76a922a8f223e4f35bb",
+    "semantic_hash": "7b8d003cfc32f76a922a8f223e4f35bb"
+  },
+  "crates/swift_payroll_expr/README.md": {
+    "mtime": 1795650841.6258643,
+    "seen": 1795821746.6247094,
+    "ast_hash": "6fe38e7b5e0c071eac557b4359ea1eac",
+    "semantic_hash": "6fe38e7b5e0c071eac557b4359ea1eac"
+  },
+  "docs/README.md": {
+    "mtime": 1795651021.8961635,
+    "seen": 1795821746.6247125,
+    "ast_hash": "f611bd88b14121d7ce6edd347e8d9301",
+    "semantic_hash": "f611bd88b14121d7ce6edd347e8d9301"
+  },
+  "docs/data-format.md": {
+    "mtime": 1795651417.5494332,
+    "seen": 1795821746.6247153,
+    "ast_hash": "deca2696846b8c0fd56b4612d7fdbfbe",
+    "semantic_hash": "deca2696846b8c0fd56b4612d7fdbfbe"
+  },
+  "docs/design.md": {
+    "mtime": 1795651470.9947553,
+    "seen": 1795821746.6247182,
+    "ast_hash": "53c2d071865f57d05b815a0f77165a16",
+    "semantic_hash": "53c2d071865f57d05b815a0f77165a16"
+  },
+  "docs/releases/v0.3.0.md": {
+    "mtime": 1795651014.989555,
+    "seen": 1795821746.6247208,
+    "ast_hash": "72a67e15e3d48ec2a6e0c9db3f648f09",
+    "semantic_hash": "72a67e15e3d48ec2a6e0c9db3f648f09"
+  },
+  "example_data/README.md": {
+    "mtime": 1795460786.9311996,
+    "seen": 1795821746.6247234,
+    "ast_hash": "b700fd0507b060e0f18207b02e4b28f8",
+    "semantic_hash": "b700fd0507b060e0f18207b02e4b28f8"
+  },
+  "fuzz/README.md": {
+    "mtime": 1795651377.652802,
+    "seen": 1795821746.6247263,
+    "ast_hash": "2beb256008c953ba348a4303480c5ed7",
+    "semantic_hash": "2beb256008c953ba348a4303480c5ed7"
+  },
+  "kani/README.md": {
+    "mtime": 1795460105.7361896,
+    "seen": 1795821746.624729,
+    "ast_hash": "97758aeca37a1da70e5dd0dde17c0131",
+    "semantic_hash": "97758aeca37a1da70e5dd0dde17c0131"
+  },
+  "schemas/README.md": {
+    "mtime": 1795651225.4836664,
+    "seen": 1795821746.6247315,
+    "ast_hash": "55f1a5ab0d8bfa1f1914beac05e856f2",
+    "semantic_hash": "55f1a5ab0d8bfa1f1914beac05e856f2"
+  },
+  "swift_payroll_engine/README.md": {
+    "mtime": 1795650841.4224863,
+    "seen": 1795821746.6247344,
+    "ast_hash": "06a148d82cbb379b657476f4c680a91d",
+    "semantic_hash": "06a148d82cbb379b657476f4c680a91d"
+  }
+}
