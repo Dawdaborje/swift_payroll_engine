@@ -40,6 +40,8 @@ pub enum RuleErrorKind {
     Currency,
     /// The pack is not in force on the pay date.
     NotInForce,
+    /// An option or choice that the pack does not offer, or a choice that sets a constant the pack does not have.
+    Choice,
 }
 
 /// What is wrong with a rule pack or its use.
@@ -89,6 +91,37 @@ pub struct RuleTest {
     /// Where in the source the value is found, or how it differs from it.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub source_ref: Option<String>,
+    /// The choice per option the test runs with; an option it does not name takes its default.
+    #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
+    pub options: BTreeMap<String, String>,
+}
+
+/// One way a pack may be worked out, of several it offers (an authority's printed table or the formula,
+/// say). Whoever uses the pack picks one choice per option; see [`RulePack::choose`].
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+#[non_exhaustive]
+pub struct PackOption {
+    /// What the option decides, for a person choosing.
+    pub label: String,
+    /// The choice used when none is named.
+    pub default: String,
+    /// The choices, by name.
+    pub choices: BTreeMap<String, PackChoice>,
+}
+
+/// One choice of a [`PackOption`]: the constants it replaces.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+#[non_exhaustive]
+pub struct PackChoice {
+    /// What it does, for a person choosing.
+    pub label: String,
+    /// Constants of the pack it replaces; each must be one the pack has.
+    pub constants: BTreeMap<String, Json>,
+    /// Where the source describes this way of working it out.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub source_ref: Option<String>,
 }
 
 /// A pack's JSON description.
@@ -129,6 +162,9 @@ pub struct PackInfo {
     /// How its result is rounded.
     #[serde(default)]
     pub rounding: Rounding,
+    /// Ways it may be worked out, by option name; each choice replaces some of `constants`.
+    #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
+    pub options: BTreeMap<String, PackOption>,
     /// Its own test cases.
     #[serde(default)]
     pub tests: Vec<RuleTest>,
@@ -250,7 +286,54 @@ impl RulePack {
                 return Err(fail(Expression, format!("the expression uses `{name}`, which is neither an input nor a constant")));
             }
         }
+        for (name, option) in &info.options {
+            if !option.choices.contains_key(&option.default) {
+                return Err(fail(RuleErrorKind::Choice, format!("the option `{name}` defaults to `{}`, which is not one of its choices", option.default)));
+            }
+            for (pick, choice) in &option.choices {
+                for (constant, json) in &choice.constants {
+                    if !constants.contains_key(constant) {
+                        return Err(fail(RuleErrorKind::Choice, format!("`{name}` = `{pick}` sets `{constant}`, which is not a constant of the pack")));
+                    }
+                    value_from_json(json).map_err(|e| fail(Description, format!("`{name}` = `{pick}`, constant `{constant}`: {e}")))?;
+                }
+            }
+        }
         Ok(Self { info, expression: expr, constants })
+    }
+
+    /// The choice for every option the pack offers: the one named in `wanted`, else the default. Refuses an
+    /// option or a choice the pack does not offer.
+    pub fn choices(&self, wanted: &BTreeMap<String, String>) -> Result<BTreeMap<String, String>, RuleError> {
+        let fail = |message: String| RuleError::new(&self.info.id, RuleErrorKind::Choice, message);
+        if let Some(unknown) = wanted.keys().find(|name| !self.info.options.contains_key(*name)) {
+            return Err(fail(format!("there is no option `{unknown}`")));
+        }
+        let mut chosen = BTreeMap::new();
+        for (name, option) in &self.info.options {
+            let pick = wanted.get(name).unwrap_or(&option.default);
+            if !option.choices.contains_key(pick) {
+                let names: Vec<&str> = option.choices.keys().map(String::as_str).collect();
+                return Err(fail(format!("the option `{name}` has no choice `{pick}` (it has {})", names.join(", "))));
+            }
+            chosen.insert(name.clone(), pick.clone());
+        }
+        Ok(chosen)
+    }
+
+    /// The pack worked out the chosen way: each choice's constants replace the pack's. Options not named in
+    /// `wanted` take their default, so `choose(&BTreeMap::new())` is the pack as its defaults give it.
+    pub fn choose(&self, wanted: &BTreeMap<String, String>) -> Result<Self, RuleError> {
+        let mut chosen = self.clone();
+        for (name, pick) in self.choices(wanted)? {
+            for (constant, json) in &self.info.options[&name].choices[&pick].constants {
+                let value =
+                    value_from_json(json).map_err(|e| RuleError::new(&self.info.id, RuleErrorKind::Description, format!("constant `{constant}`: {e}")))?;
+                chosen.constants.insert(constant.clone(), value);
+                chosen.info.constants.insert(constant.clone(), json.clone());
+            }
+        }
+        Ok(chosen)
     }
 
     /// Whether the rule is in force on a day (`YYYY-MM-DD`; text order is date order).
@@ -279,13 +362,13 @@ impl RulePack {
         }
     }
 
-    /// Run the pack's own tests: each name with `Ok` or what was wrong.
+    /// Run the pack's own tests, each with the choices it names: each name with `Ok` or what was wrong.
     pub fn run_tests(&self) -> Vec<(String, Result<(), RuleError>)> {
         self.info
             .tests
             .iter()
             .map(|test| {
-                let outcome = self.evaluate(&test.inputs).and_then(|got| {
+                let outcome = self.choose(&test.options).and_then(|pack| pack.evaluate(&test.inputs)).and_then(|got| {
                     let want = Decimal::from_str_exact(&test.expect)
                         .map_err(|_| RuleError::new(&self.info.id, RuleErrorKind::Test, format!("expect `{}` is not a number", test.expect)))?;
                     if got == want {
@@ -337,6 +420,7 @@ impl RulePack {
     }
 
     /// The pack as part of a salary structure: its tables become constants, the component reads them.
+    /// The constants are the pack's defaults; to use another choice, [`choose`](Self::choose) it first.
     /// `arguments` maps each of the rule's inputs to a formula in the structure, such as
     /// `taxable`, `periods_per_year`. The pack's constants are named `<id with . and - as _>_<name>`.
     /// The pack is first [`check`](Self::check)ed against `checks`.

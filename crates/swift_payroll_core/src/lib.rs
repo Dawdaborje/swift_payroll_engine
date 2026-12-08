@@ -65,7 +65,7 @@ pub use error::{ComponentErrorKind, EngineError, Total};
 pub use model::{
     Calculation, Component, Detail, Explanation, Input, InputSpec, InputType, Kind, Line, Mode, NegativeNet, Payslip, Rounding, Structure, Summary, Table, TableRule,
 };
-pub use rules::{PackChecks, PackInfo, RuleError, RuleErrorKind, RulePack, RuleTest};
+pub use rules::{PackChecks, PackChoice, PackInfo, PackOption, RuleError, RuleErrorKind, RulePack, RuleTest};
 /// The number type of every amount, so a caller can add them up without converting each one to text.
 pub use rust_decimal::Decimal;
 /// The expression language, so a host uses the same version the engine does.

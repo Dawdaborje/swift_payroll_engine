@@ -207,13 +207,17 @@ A rule pack consists of a `.sfl` expression and a matching `.json` description i
 | `verified` | True only once somebody has checked the figures against the source. Defaults to false. |
 | `inputs` | The names the expression reads besides the constants. No duplicates, and no name that is also a constant. |
 | `constants`, `rounding` | Its tables and rates, and how its result is rounded. |
-| `tests` | Test cases: `name`, `inputs`, `expect` (decimal text), and optionally `origin` (`authority`, `secondary` or `calculated`) and `source_ref`. |
+| `options` | Optional. Ways the rule may be worked out, by option name: each has a `label`, a `default` choice and `choices`, and each choice a `label`, the `constants` it replaces (only ones the pack has) and optionally `source_ref`. For example an authority's printed table (`step` 5) or the formula (`step` 0). |
+| `tests` | Test cases: `name`, `inputs`, `expect` (decimal text), and optionally `origin` (`authority`, `secondary` or `calculated`), `source_ref`, and `options` (the choice per option the test runs with; the rest take their default). |
 
 The expression must not be empty and may only read declared inputs and constants. `RulePack::as_component` turns
 a pack into a component and the constants it needs, after `PackChecks`: an unverified pack is refused unless
 explicitly allowed (for tests and demonstrations only), the pack's currency must match the structure's, and the
 pack must be in force on the pay date given with `PackChecks::on`. Without a pay date every pack is refused
 (`NotInForce`), so last year's table never runs unseen; `PackChecks::any_date` skips the date for tests only.
+
+`RulePack::choose` gives the pack worked out with the named choices (the rest default); `as_component` on the result
+puts the chosen constants in the structure. Each test runs with its own choices.
 
 `cargo run -- check-rules <dir>` checks packs under a directory; a description with no tests is reported as a
 failure, while a `.sfl` file without a description is reported as pending.
