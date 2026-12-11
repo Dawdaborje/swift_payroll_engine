@@ -73,8 +73,37 @@ fn check_rules(dir: &std::path::Path) -> Result<bool, String> {
                         failed = true;
                         out!("FAIL     {}: {error}", path.display())?;
                     }
-                    Ok(pack) => {
+                    Ok(mut pack) => {
                         packs += 1;
+                        let folder = meta.parent().unwrap_or(std::path::Path::new("."));
+                        if let Err(error) = pack.load_tables(|file| std::fs::read(folder.join(file)).map_err(|e| e.to_string())) {
+                            failed = true;
+                            out!("FAIL     {error}")?;
+                            continue;
+                        }
+                        let names: Vec<String> = pack.info.reference_tables.iter().filter(|(_, d)| d.check.is_some()).map(|(n, _)| n.clone()).collect();
+                        for name in names {
+                            match pack.check_table(&name) {
+                                Err(error) => {
+                                    failed = true;
+                                    out!("FAIL     {error}")?;
+                                }
+                                Ok(report) => {
+                                    for (row, why) in &report.accepted {
+                                        out!("known    {} / {name} {}-{}: table {}, formula {} ({why})", pack.info.id, row.from, row.to, row.table, row.computed)?;
+                                    }
+                                    if report.differences.is_empty() {
+                                        out!("ok       {} / {name}: {} rows match the formula", pack.info.id, report.rows)?;
+                                    } else {
+                                        failed = true;
+                                        for row in report.differences.iter().take(10) {
+                                            out!("FAIL     {} / {name} {}-{}: table {}, formula {}", pack.info.id, row.from, row.to, row.table, row.computed)?;
+                                        }
+                                        out!("FAIL     {} / {name}: {} of {} rows differ", pack.info.id, report.differences.len(), report.rows)?;
+                                    }
+                                }
+                            }
+                        }
                         let results = pack.run_tests();
                         let bad: Vec<_> = results.iter().filter(|(_, r)| r.is_err()).collect();
                         if results.is_empty() {

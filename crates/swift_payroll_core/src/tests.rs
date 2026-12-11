@@ -706,3 +706,80 @@ fn a_shadowed_rule_is_warned_about() -> Test {
     assert_eq!(warnings, [crate::Warning::UnreachableRule { component: "housing".into(), rule: 3 }, crate::Warning::UnreachableRule { component: "housing".into(), rule: 4 }]);
     Ok(())
 }
+
+// ---- reference tables (an authority's printed table beside a pack)
+
+const TABLE_PACK: &str = r#"{
+  "id": "xx.paye.table", "country": "xx", "kind": "income_tax", "currency": "GMD", "valid_from": "2025-01-01",
+  "source": "illustrative only", "verified": true,
+  "inputs": ["taxable", "periods_per_year"],
+  "constants": { "brackets": [[3000, 0], [null, 0.05]] },
+  "reference_tables": { "printed": { "file": "printed.csv", "columns": ["from", "to", "tax"],
+    "check": { "input": "taxable", "inputs": { "periods_per_year": 12 }, "tolerance": "0", "known_differences": { "3005.00": "printed 0.25, bands give 0.00" } } } },
+  "tests": [ { "name": "edge row", "inputs": { "taxable": 3002, "periods_per_year": 12 }, "expect": "0.25" } ]
+}"#;
+const TABLE_EXPRESSION: &str = "periods_per_year != 12 ? fail(\"monthly pay only\") : lookup(taxable, printed)";
+const TABLE_CSV: &str = "from,to,tax\n0.00,3000.00,0.00\n3000.01,3005.00,0.25\n3005.01,3010.00,0.50\n";
+
+fn table_pack() -> Result<RulePack, Box<dyn std::error::Error>> {
+    let mut pack = RulePack::parse(TABLE_PACK, TABLE_EXPRESSION)?;
+    pack.load_tables(|file| if file == "printed.csv" { Ok(TABLE_CSV.as_bytes().to_vec()) } else { Err("no such file".to_string()) })?;
+    Ok(pack)
+}
+
+#[test]
+fn a_pack_reads_its_reference_table_and_refuses_what_the_table_does_not_cover() -> Test {
+    let pack = table_pack()?;
+    assert!(pack.run_tests().iter().all(|(_, r)| r.is_ok()), "{:?}", pack.run_tests());
+    let at = |taxable: i64, periods: i64| pack.evaluate(&BTreeMap::from([("taxable".to_string(), json!(taxable)), ("periods_per_year".to_string(), json!(periods))]));
+    assert_eq!(at(3010, 12)?.to_string(), "0.50");
+    assert!(at(3011, 12).is_err(), "above the table is refused, never the last row");
+    assert!(at(3002, 24).unwrap_err().message.contains("monthly pay only"), "other pay periods are refused");
+    assert_eq!(pack.table_hashes()["printed"], crate::sha256_hex(TABLE_CSV.as_bytes()));
+    Ok(())
+}
+
+#[test]
+fn a_pack_without_its_table_loaded_refuses_to_run_or_join_a_structure() -> Test {
+    let pack = RulePack::parse(TABLE_PACK, TABLE_EXPRESSION)?;
+    let inputs = BTreeMap::from([("taxable".to_string(), json!(3002)), ("periods_per_year".to_string(), json!(12))]);
+    assert!(pack.evaluate(&inputs).is_err());
+    let arguments = BTreeMap::from([("taxable".to_string(), "taxable".to_string()), ("periods_per_year".to_string(), "periods_per_year".to_string())]);
+    assert!(pack.as_component("paye", "Income tax", Kind::Deduction, &arguments, &PackChecks::new().any_date()).is_err());
+    let mut broken = RulePack::parse(TABLE_PACK, TABLE_EXPRESSION)?;
+    assert!(broken.load_tables(|_| Ok(b"from,to,tax\n0.00,3000.00,0.00\n3000.02,3005.00,0.25\n".to_vec())).is_err(), "a gap");
+    Ok(())
+}
+
+#[test]
+fn the_check_compares_the_formula_with_every_row_and_lists_known_differences() -> Test {
+    // The lookup checked against its own table: no differences.
+    let report = table_pack()?.check_table("printed")?;
+    assert_eq!((report.rows, report.differences.len(), report.accepted.len()), (3, 0, 0));
+    // A formula of bands against a table whose last row disagrees by 0.10.
+    let bands = "bracket(taxable, brackets)";
+    let csv = TABLE_CSV.replace("0.50", "0.60");
+    let run = |known: &str| -> Result<crate::TableReport, Box<dyn std::error::Error>> {
+        let description = TABLE_PACK.replace("\"3005.00\": \"printed 0.25, bands give 0.00\"", known).replace("\"periods_per_year\": 12 }", "\"periods_per_year\": 12 }");
+        let mut pack = RulePack::parse(&description, &format!("{bands} + 0 * periods_per_year"))?;
+        pack.load_tables(|_| Ok(csv.clone().into_bytes()))?;
+        Ok(pack.check_table("printed")?)
+    };
+    let unknown = run("\"3999.00\": \"unrelated\"")?;
+    assert_eq!((unknown.differences.len(), unknown.accepted.len()), (1, 0), "a row that differs and is not listed is a failure");
+    assert_eq!(unknown.differences[0].computed.to_string(), "0.50");
+    let listed = run("\"3010.00\": \"printed 0.60, bands give 0.50\"")?;
+    assert_eq!((listed.differences.len(), listed.accepted.len()), (0, 1), "a listed row is reported, not a failure");
+    Ok(())
+}
+
+#[test]
+fn a_pack_becomes_a_component_with_its_table_as_a_constant() -> Test {
+    let pack = table_pack()?;
+    let arguments = BTreeMap::from([("taxable".to_string(), "taxable".to_string()), ("periods_per_year".to_string(), "periods_per_year".to_string())]);
+    let (constants, paye) = pack.as_component("paye", "Income tax", Kind::Deduction, &arguments, &PackChecks::new().any_date())?;
+    let table = &constants["xx_paye_table_printed"];
+    assert_eq!(table.as_array().map(Vec::len), Some(3), "one [upper, value] per row");
+    assert!(paye.formula.as_deref().is_some_and(|f| f.contains("xx_paye_table_printed")), "the formula reads the renamed table");
+    Ok(())
+}

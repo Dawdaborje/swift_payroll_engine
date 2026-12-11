@@ -19,6 +19,7 @@ use swift_payroll_expr::{compile, Expr, MapEnv, Value};
 
 use crate::convert::value_from_json;
 use crate::model::{Component, Kind, Rounding, Structure};
+use crate::tables::{ReferenceTable, TableDecl};
 
 /// What kind of thing is wrong with a rule pack or its use.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
@@ -165,6 +166,10 @@ pub struct PackInfo {
     /// Ways it may be worked out, by option name; each choice replaces some of `constants`.
     #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
     pub options: BTreeMap<String, PackOption>,
+    /// Tables the authority prints, kept as CSV files beside the pack, by name. A name works like a constant in
+    /// the expression (`lookup(pay, gra_monthly)`); [`RulePack::load_tables`] reads the files.
+    #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
+    pub reference_tables: BTreeMap<String, TableDecl>,
     /// Its own test cases.
     #[serde(default)]
     pub tests: Vec<RuleTest>,
@@ -228,6 +233,32 @@ impl PackChecks {
     }
 }
 
+/// A row where a pack's formula and a reference table disagree by more than the pack's tolerance.
+#[derive(Debug, Clone, PartialEq)]
+#[non_exhaustive]
+pub struct TableDifference {
+    /// Where the row starts.
+    pub from: Decimal,
+    /// Where the row ends (the amount the formula was run on).
+    pub to: Decimal,
+    /// What the authority prints.
+    pub table: Decimal,
+    /// What the pack's formula gives.
+    pub computed: Decimal,
+}
+
+/// What [`RulePack::check_table`] found.
+#[derive(Debug, Clone, PartialEq)]
+#[non_exhaustive]
+pub struct TableReport {
+    /// Rows in the table.
+    pub rows: usize,
+    /// Rows that differ and are not known: a failure.
+    pub differences: Vec<TableDifference>,
+    /// Rows that differ and that the pack lists as known, with its reason.
+    pub accepted: Vec<(TableDifference, String)>,
+}
+
 /// A rule pack, read and checked.
 #[derive(Debug, Clone)]
 pub struct RulePack {
@@ -235,6 +266,7 @@ pub struct RulePack {
     pub info: PackInfo,
     expression: Expr,
     constants: BTreeMap<String, Value>,
+    tables: BTreeMap<String, ReferenceTable>,
 }
 
 fn valid_pack_id(id: &str) -> bool {
@@ -281,8 +313,23 @@ impl RulePack {
         for (name, json) in &info.constants {
             constants.insert(name.clone(), value_from_json(json).map_err(|e| fail(Description, format!("constant `{name}`: {e}")))?);
         }
+        for name in info.reference_tables.keys() {
+            if constants.contains_key(name) || info.inputs.contains(name) {
+                return Err(fail(Description, format!("the reference table `{name}` has the name of a constant or an input")));
+            }
+        }
+        for (name, decl) in &info.reference_tables {
+            if let Some(check) = &decl.check {
+                if !info.inputs.contains(&check.input) {
+                    return Err(fail(Description, format!("the check of `{name}` feeds `{}`, which is not an input", check.input)));
+                }
+                if Decimal::from_str_exact(&check.tolerance).is_err() {
+                    return Err(fail(Description, format!("the tolerance of `{name}` (`{}`) is not a number", check.tolerance)));
+                }
+            }
+        }
         for name in expr.identifiers() {
-            if !constants.contains_key(&name) && !info.inputs.contains(&name) {
+            if !constants.contains_key(&name) && !info.inputs.contains(&name) && !info.reference_tables.contains_key(&name) {
                 return Err(fail(Expression, format!("the expression uses `{name}`, which is neither an input nor a constant")));
             }
         }
@@ -299,7 +346,64 @@ impl RulePack {
                 }
             }
         }
-        Ok(Self { info, expression: expr, constants })
+        Ok(Self { info, expression: expr, constants, tables: BTreeMap::new() })
+    }
+
+    /// Read the pack's reference tables. `read` gives the bytes of a file named in a declaration (relative to the
+    /// pack's folder). A table that is missing, misshapen, with a gap, or with a file that cannot be read is an error.
+    pub fn load_tables(&mut self, read: impl Fn(&str) -> Result<Vec<u8>, String>) -> Result<(), RuleError> {
+        for (name, decl) in &self.info.reference_tables {
+            let fail = |message: String| RuleError::new(&self.info.id, RuleErrorKind::Description, format!("the table `{name}` ({}): {message}", decl.file));
+            let bytes = read(&decl.file).map_err(&fail)?;
+            let table = ReferenceTable::parse(&bytes, &decl.columns).map_err(&fail)?;
+            self.constants.insert(name.clone(), table.as_value());
+            self.tables.insert(name.clone(), table);
+        }
+        Ok(())
+    }
+
+    /// The SHA-256 of each loaded reference table's file, by name: what a payslip or structure records to say which
+    /// table it used.
+    pub fn table_hashes(&self) -> BTreeMap<String, String> {
+        self.tables.iter().map(|(name, table)| (name.clone(), table.sha256.clone())).collect()
+    }
+
+    /// Run the pack's formula (as the table's `check` says) against every row of a reference table.
+    pub fn check_table(&self, name: &str) -> Result<TableReport, RuleError> {
+        let options = self.info.reference_tables.get(name).and_then(|d| d.check.as_ref()).map(|c| c.options.clone()).unwrap_or_default();
+        self.check_table_as(name, &options)
+    }
+
+    /// The same check, with the formula worked out the way `options` say (the choices a structure was made with)
+    /// instead of the way the pack's check names. This is the pay-run gate.
+    pub fn check_table_as(&self, name: &str, options: &BTreeMap<String, String>) -> Result<TableReport, RuleError> {
+        let fail = |kind: RuleErrorKind, message: String| RuleError::new(&self.info.id, kind, message);
+        let decl = self.info.reference_tables.get(name).ok_or_else(|| fail(RuleErrorKind::Description, format!("there is no reference table `{name}`")))?;
+        let check = decl.check.as_ref().ok_or_else(|| fail(RuleErrorKind::Description, format!("the table `{name}` declares no check")))?;
+        let table = self.tables.get(name).ok_or_else(|| fail(RuleErrorKind::Description, format!("the table `{name}` is not loaded")))?;
+        let tolerance = Decimal::from_str_exact(&check.tolerance).map_err(|_| fail(RuleErrorKind::Description, "the tolerance is not a number".to_string()))?;
+        let pack = self.choose(options)?;
+        let mut env = pack.constants.clone();
+        for (input, json) in &check.inputs {
+            env.insert(input.clone(), value_from_json(json).map_err(|e| fail(RuleErrorKind::Input, format!("`{input}`: {e}")))?);
+        }
+        let mut report = TableReport { rows: table.rows.len(), differences: Vec::new(), accepted: Vec::new() };
+        let mut env = MapEnv(env);
+        for &(from, to, value) in &table.rows {
+            env.0.insert(check.input.clone(), Value::Num(to));
+            let got = match pack.expression.eval(&env).map_err(|e| fail(RuleErrorKind::Evaluation, format!("at {to}: {e}")))? {
+                Value::Num(n) => pack.info.rounding.checked_apply(n).ok_or_else(|| fail(RuleErrorKind::Evaluation, format!("at {to}: too large")))?,
+                other => return Err(fail(RuleErrorKind::Evaluation, format!("the rule gives a number, not a {}", other.type_name()))),
+            };
+            if (got - value).abs() > tolerance {
+                let row = TableDifference { from, to, table: value, computed: got };
+                match check.known_differences.get(&to.to_string()) {
+                    Some(why) => report.accepted.push((row, why.clone())),
+                    None => report.differences.push(row),
+                }
+            }
+        }
+        Ok(report)
     }
 
     /// The choice for every option the pack offers: the one named in `wanted`, else the default. Refuses an
@@ -344,6 +448,9 @@ impl RulePack {
     /// Evaluate the rule on its own, with a value for each of its inputs.
     pub fn evaluate(&self, inputs: &BTreeMap<String, Json>) -> Result<Decimal, RuleError> {
         let fail = |kind: RuleErrorKind, message: String| RuleError::new(&self.info.id, kind, message);
+        if let Some(missing) = self.info.reference_tables.keys().find(|name| !self.tables.contains_key(*name)) {
+            return Err(fail(RuleErrorKind::Description, format!("the reference table `{missing}` is not loaded (see RulePack::load_tables)")));
+        }
         let mut env = self.constants.clone();
         for name in &self.info.inputs {
             let json = inputs.get(name).ok_or_else(|| fail(RuleErrorKind::Input, format!("the input `{name}` is missing")))?;
@@ -433,6 +540,9 @@ impl RulePack {
         checks: &PackChecks,
     ) -> Result<(BTreeMap<String, Json>, Component), RuleError> {
         self.check(checks)?;
+        if let Some(missing) = self.info.reference_tables.keys().find(|name| !self.tables.contains_key(*name)) {
+            return Err(RuleError::new(&self.info.id, RuleErrorKind::Description, format!("the reference table `{missing}` is not loaded (see RulePack::load_tables)")));
+        }
         if let Some(extra) = arguments.keys().find(|name| !self.info.inputs.contains(name)) {
             return Err(RuleError::new(&self.info.id, RuleErrorKind::Input, format!("`{extra}` is not an input of this rule")));
         }
@@ -441,7 +551,11 @@ impl RulePack {
         let mut replacements: BTreeMap<&str, String> = BTreeMap::new();
         for name in self.constants.keys() {
             let renamed = format!("{prefix}_{name}");
-            constants.insert(renamed.clone(), self.info.constants.get(name).cloned().unwrap_or(Json::Null));
+            let json = match self.tables.get(name) {
+                Some(table) => table.as_json(),
+                None => self.info.constants.get(name).cloned().unwrap_or(Json::Null),
+            };
+            constants.insert(renamed.clone(), json);
             replacements.insert(name, renamed);
         }
         for name in &self.info.inputs {

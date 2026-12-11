@@ -12,6 +12,8 @@
 //! | `prorate(amount, part, whole)` | `amount * part / whole`; `whole` above zero, `part` from 0 to `whole`. |
 //! | `bracket(x, table)` | Tax by progressive bands (below). Not rounded. |
 //! | `rate_at(x, table)` | The rate of the band `x` falls in (an upper limit belongs to its own band). |
+//! | `lookup(x, table)` | The value of the row `x` falls in, from an authority's printed table (below). |
+//! | `fail(text)` | Stops the evaluation with `text` as the error: a rule's way to refuse an input it does not cover. |
 //! | `sum(list)` or `sum(a, b, ...)` | The sum. |
 //! | `size(x)` | Items of a list or map, or characters of a string. |
 //! | `coalesce(a, b, ...)` | The first value that is not `null`. |
@@ -22,6 +24,10 @@
 //! for "no limit". Band one covers 0 up to the first upper limit, the next up to its own, and so on; each is
 //! taxed at its rate (a fraction: `0.15`). An amount above a table without an open top band is an error,
 //! never a silent cap. [`check_bracket_table`] checks a table before it is used.
+//!
+//! A `lookup` table is `[[upper, value], ...]` with upper limits going up. A row covers the amounts above the
+//! previous row's limit up to its own (the first row from 0). An amount above the last row is an error, never
+//! the last row's value.
 //!
 //! The arithmetic of `sum`, `pct`, `prorate` and `bracket` follows the [`Precision`] of the evaluation.
 
@@ -143,6 +149,35 @@ fn bracket(x: Decimal, table: &Value, precision: Precision) -> Result<Decimal> {
     }
 }
 
+fn lookup(x: Decimal, table: &Value) -> Result<Decimal> {
+    let Value::List(rows) = table else { return Err(Error::invalid("a lookup table is a list of [upper, value]")) };
+    let upper_of = |row: &Value| match row {
+        Value::List(pair) => match pair.as_slice() {
+            [upper, _] => num(upper),
+            _ => Err(Error::invalid("each row is [upper, value]")),
+        },
+        _ => Err(Error::invalid("a lookup table is a list of [upper, value]")),
+    };
+    if x.is_sign_negative() && !x.is_zero() {
+        return Err(Error::invalid("the amount is below the table (it starts at 0)"));
+    }
+    // Rows go up (the table was checked when it was loaded), so the first row whose limit is not below `x`.
+    let mut low = 0;
+    let mut high = rows.len();
+    while low < high {
+        let mid = low + (high - low) / 2;
+        if upper_of(&rows[mid])? < x {
+            low = mid + 1;
+        } else {
+            high = mid;
+        }
+    }
+    match rows.get(low) {
+        Some(Value::List(pair)) => num(&pair[1]),
+        _ => Err(Error::invalid("the amount is above the top of the table")),
+    }
+}
+
 fn rate_at(x: Decimal, table: &Value) -> Result<Decimal> {
     // One pass, checking every band (as in `bracket`).
     let mut rate = None;
@@ -219,6 +254,17 @@ pub(crate) fn call(name: &str, args: &[&Value], precision: Precision) -> Result<
         "bracket" => {
             arity(name, args, 2..=2)?;
             number(bracket(num(args[0])?, args[1], precision)?)
+        }
+        "lookup" => {
+            arity(name, args, 2..=2)?;
+            number(lookup(num(args[0])?, args[1])?)
+        }
+        "fail" => {
+            arity(name, args, 1..=1)?;
+            Err(Error::invalid(match args[0] {
+                Value::Str(text) => text.clone(),
+                other => other.to_string(),
+            }))
         }
         "rate_at" => {
             arity(name, args, 2..=2)?;

@@ -186,3 +186,23 @@ fn a_list_position_too_large_is_not_in_the_list() {
     assert!(error.message.contains("there is no item 5000000000"), "{}", error.message);
     assert_eq!(compile("[1, 2][-1]").unwrap().eval(&env).unwrap_err().kind, ErrorKind::InvalidArgument);
 }
+
+#[test]
+fn lookup_finds_the_row_an_amount_falls_in_and_never_caps() -> Test {
+    let table = "[[3000, 0], [3005, 0.25], [3010, 0.5]]";
+    assert_eq!(run(&format!("lookup(0, {table})"), &[])?, num("0")?);
+    assert_eq!(run(&format!("lookup(3000, {table})"), &[])?, num("0")?, "a limit belongs to its own row");
+    assert_eq!(run(&format!("lookup(3000.01, {table})"), &[])?, num("0.25")?);
+    assert_eq!(run(&format!("lookup(3010, {table})"), &[])?, num("0.5")?);
+    assert!(run(&format!("lookup(3010.01, {table})"), &[]).is_err(), "above the table is an error, not the last row");
+    assert!(run(&format!("lookup(-1, {table})"), &[]).is_err());
+    Ok(())
+}
+
+#[test]
+fn fail_stops_with_its_text_and_only_when_reached() -> Test {
+    assert_eq!(run("true ? 1 : fail(\"no\")", &[])?, num("1")?);
+    let error = run("fail(\"monthly pay only\")", &[]).unwrap_err();
+    assert!(error.message.contains("monthly pay only") && !error.message.contains('"'), "{}", error.message);
+    Ok(())
+}

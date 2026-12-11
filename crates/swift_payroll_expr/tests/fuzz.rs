@@ -90,6 +90,8 @@ const FUNCS: &[&str] = &[
     "sum",
     "size",
     "coalesce",
+    "lookup",
+    "fail",
     "dec",
     "string",
 ];

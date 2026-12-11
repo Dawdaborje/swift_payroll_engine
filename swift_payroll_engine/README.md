@@ -117,7 +117,9 @@ swift_payroll_engine check-rules <dir>
   reported and processing continues.
 * `--explain` adds, to every line, the formula, input or fixed amount it came from and the names it read.
 * `check-rules <dir>` loads every rule pack (`.sfl` expression plus `.json` description) under a directory and
-  runs each pack's own tests. A pack with no tests fails; a `.sfl` file without a description is reported as
+  runs each pack's own tests. A pack that declares `reference_tables` (an authority's printed table as a CSV beside
+  it) has the table read, checked for gaps and overlaps, and its formula compared with every row within the pack's
+  own tolerance; rows the pack lists as known differences are shown but do not fail. A pack with no tests fails; a `.sfl` file without a description is reported as
   pending.
 
 Warnings about a structure (an input or constant that nothing reads, a rule that can never be reached) are
